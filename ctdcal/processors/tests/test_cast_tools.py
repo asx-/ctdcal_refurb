@@ -28,7 +28,7 @@ class TestCast:
         # data = np.random.randint(10, size=[4, 5])
         # another ugly hack
         cols = ['scan_datetime', 'P', 'GPSLAT', 'GPSLON', 'ALT', 'CTDOXYVOLTS']
-        data = np.random.randint(10, size=[4, 6])
+        data = np.random.default_rng(seed=100).integers(10, size=[4, 6])
         return pd.DataFrame(data, columns=cols)
 
     def test_load_cast(self, tmp_df):

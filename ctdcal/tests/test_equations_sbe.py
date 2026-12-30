@@ -67,9 +67,11 @@ def test_sbe9(caplog):
         + ["D1", "D2"]
         + ["AD590M", "AD590B"]
     )
+    # these coefs leave the converted pressure unchanged
+    no_adjustment = {"Slope": 1, "Offset": 0}
 
     # check values are converted correctly
-    cnv = ctd.sbe9(freq, t, make_coefs(coefs))
+    cnv = ctd.sbe9(freq, t, make_coefs(coefs) | no_adjustment)
     assert "int" in caplog.records[0].message  # check logging output
     assert "sbe9" in caplog.records[1].message  # check logging output
     assert all(np.isnan(cnv[:-1]))
@@ -77,14 +79,20 @@ def test_sbe9(caplog):
     assert cnv.dtype == float
 
     # check there are no warnings if freq is float with no zeroes
-    no_warn = ctd.sbe9(np.ones(len(freq)), t, make_coefs(coefs))
+    no_warn = ctd.sbe9(np.ones(len(freq)), t, make_coefs(coefs) | no_adjustment)
     assert len(caplog.records) == 2
     assert all(no_warn == -10.1353)
     assert no_warn.dtype == float
 
+    # check slope and offset are applied
+    adjusted = ctd.sbe9(
+        np.ones(len(freq)), t, make_coefs(coefs) | {"Slope": 2, "Offset": 0.5}
+    )
+    assert all(adjusted == -19.7706)
+
     # error saying which keys are missing from coef dict
     with pytest.raises(KeyError, match="AD590B"):
-        ctd.sbe9(freq, t, make_coefs(coefs[:-1]))
+        ctd.sbe9(freq, t, make_coefs(coefs[:-1]) | no_adjustment)
 
 
 def test_sbe_altimeter(caplog):
