@@ -22,11 +22,19 @@ To contribute or try using ctdcal for yourself, feel free to install it and reac
 ---
 
 ## Installation
-ctdcal can be installed using pip:
+This fork is being modernised and has no release yet. To work on it, install
+[pixi](https://pixi.sh), clone the repository and run:
 
 ```
-$ pip install ctdcal
+$ pixi run test
+$ pixi run ctdcal --help
 ```
+
+Pixi installs Python 3.15 and every dependency the first time. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the other environments.
+
+`pip install ctdcal` installs the last release of the
+[original project](https://github.com/SIO-ODF/ctdcal), not this fork.
 
 ---
 

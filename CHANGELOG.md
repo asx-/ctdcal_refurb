@@ -1,6 +1,26 @@
 # Change Log
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased (ctdcal_refurb fork)
+
+### Added
+* Pixi environments and lock file, with Python 3.15 as the main version
+* Temporary `reference` environment with the old library versions
+* CI check that a clean `pip install` can start the command line
+* `MAINTAINERS.md`, listing who has access to what
+
+### Changed
+* Packaging moved to `pyproject.toml`; `setup.py`, `setup.cfg` and `environment.yml` removed
+* `bokeh`, `pytz` and `tornado` are now declared dependencies
+* Ruff replaces black, flake8 and isort. It checks for errors only, not style
+
+### Fixed
+* `test_sbe9`, which did not supply the Slope and Offset coefficients
+* Two commented-out salinity tests are active again
+
+### Removed
+* Workflows that published to PyPI and TestPyPI with stored tokens
+
 ## v0.1.5b (2022-09-11)
 
 ### Added
