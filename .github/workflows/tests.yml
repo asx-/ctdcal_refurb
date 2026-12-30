@@ -1,0 +1,65 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: ${{ matrix.environment }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    # Pushes to a branch in this repository already cover its pull requests
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        environment: [default]
+        include:
+          # Old library versions, until the code supports pandas 3
+          - os: ubuntu-latest
+            environment: reference
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # setuptools-scm reads the version from git history
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
+        with:
+          pixi-version: v0.87.0
+          environments: ${{ matrix.environment }}
+          locked: true
+      - run: pixi run --locked -e ${{ matrix.environment }} test-cov
+
+  lint-and-install:
+    name: lint and clean install
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
+        with:
+          pixi-version: v0.87.0
+          environments: default
+          locked: true
+      - run: pixi run --locked lint
+      # Catches dependencies that are imported but not declared
+      - name: Install with pip only and start the command line
+        run: |
+          pixi run --locked python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/pip" install .
+          cd "$RUNNER_TEMP" && clean/bin/ctdcal --help
