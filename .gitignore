@@ -73,3 +73,8 @@ htmlcov/*
 
 __pycache__/
 ctdcal/_version.py
+
+# pixi
+.pixi/
+coverage.xml
+.ruff_cache/

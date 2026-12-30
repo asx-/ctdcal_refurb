@@ -1,1 +1,2 @@
 ctdcal/_version.py export-subst
+pixi.lock linguist-generated=true -diff
