@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -171,3 +172,34 @@ def test_merge_hy1(df1, df2):
     merged_df = merge_hy1(df1, df2)
     assert merged_df["STNNBR"].isna().sum() == 1
     assert merged_df["SAMPNO"].notna().all()  #   No NaNs introduced
+
+
+def test_load_btl_all(tmp_path, caplog):
+    bottles = [1, 2, 3]
+    for cast in ("00101", "00201"):
+        pd.DataFrame(
+            {"cast_id": cast, "btl_fire_num": bottles, "CTDPRS": [30.0, 20.0, 10.0]}
+        ).to_pickle(tmp_path / f"{cast}_btl_mean.pkl")
+
+    def write(name, cast, **values):
+        pd.DataFrame({"cast_id": cast, **values}).to_csv(
+            tmp_path / f"{cast}_{name}.csv", index=False
+        )
+
+    # rows out of order, and one bottle without a sample
+    write("reft", "00101", btl_fire_num=[3, 1], REFTMP=[3.0, 1.0])
+    write("salts", "00101", btl_fire_num=bottles, SALNTY=[31.0, 32.0, 33.0])
+    write("oxy", "00101", btl_fire_num=bottles, FLASKNO=["01", "02", "03"])
+    # the second cast has no salt or oxygen file
+    write("reft", "00201", btl_fire_num=bottles, REFTMP=[4.0, 5.0, 6.0])
+
+    df = process_bottle.load_btl_all(["00101", "00201"], *[tmp_path] * 4)
+
+    assert df["cast_id"].tolist() == ["00101"] * 3 + ["00201"] * 3
+    assert df["btl_fire_num"].tolist() == bottles * 2
+    np.testing.assert_array_equal(df["REFTMP"], [1, np.nan, 3, 4, 5, 6])
+    np.testing.assert_array_equal(df["SALNTY"], [31, 32, 33] + [np.nan] * 3)
+    assert df["FLASKNO"].tolist()[:3] == ["01", "02", "03"]  # keeps leading zeros
+    assert df["FLASKNO"].isna().tolist() == [False] * 3 + [True] * 3
+    missing = [m for m in caplog.messages if "00201" in m and "Missing" in m]
+    assert len(missing) == 2
