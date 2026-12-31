@@ -1,6 +1,7 @@
 # Example user configuration file
 #
-# To use, call ctdcal.common.load_user_config(this_file)
+# To use, copy this file, edit the copy, and run:
+#   ctdcal process --config <this file> --exchange-config <exchange file>
 
 # Application Settings
 # --------------------
@@ -30,6 +31,15 @@ inst_params:
     freq: 24
     # Number of water sampler bottles: int
     max_bottles: 36
+
+# Switched sensors
+#   Casts for which the secondary sensors should be used as the primaries.
+#   Optional.
+
+# Switch both temperature and conductivity: list of cast ids
+switch_primaries: []
+# Switch conductivity only: list of cast ids
+switch_conds: []
 
 # Fitting Settings
 # ----------------

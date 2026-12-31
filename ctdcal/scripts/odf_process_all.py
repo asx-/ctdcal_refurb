@@ -41,11 +41,14 @@ logging.basicConfig(
     handlers=[stream, logfile],
 )
 
-# USERCONFIG = 'ctdcal/cfg.yaml'
-USERCONFIG = '/Users/als026/data/p04e/cfg_p04e.yaml'
-# EXCHANGECONFIG = 'ctdcal/exchange.yaml'
-EXCHANGECONFIG = '/Users/als026/data/p04e/p04e_exchange.yaml'
-cfg = load_user_config(USERCONFIG)
+# Settings that must be present in each configuration file
+USER_SETTINGS = (
+    'datadir', 'bottleflags_man', 'inst_params', 'fit_groups', 'fit_coeffs',
+    'soak_det_params', 'filter_params',
+)
+EXCHANGE_SETTINGS = (
+    'expocode', 'section_id', 'ctd_serial', 'use_seabird_oxy', 'ctd_outputs',
+)
 
 # Runtime flags:
 # if this flag is set to True, the calibration routines will be bypassed
@@ -56,15 +59,51 @@ skip_export = False
 process_cruise_report = False
 
 
-def odf_process_all():
+def load_settings(cfgfile, required):
+    """
+    Load a configuration file and check that it has the required settings.
+
+    Parameters
+    ----------
+    cfgfile : str or Path-like
+        Path to the configuration file.
+    required : iterable of str
+        Names of the top-level settings that must be present.
+
+    Returns
+    -------
+    Munch object
+    """
+    settings = load_user_config(cfgfile) or {}
+    missing = [name for name in required if name not in settings]
+    if missing:
+        raise ValueError(f"{cfgfile} is missing these settings: {', '.join(missing)}")
+    return settings
+
+
+def odf_process_all(user_config, exchange_config):
+    """
+    Process and calibrate a cruise, and export it to Exchange format.
+
+    Parameters
+    ----------
+    user_config : str or Path-like
+        Processing settings. See ctdcal/cfg.yaml for an example.
+    exchange_config : str or Path-like
+        Cruise details and output columns. See ctdcal/exchange.yaml for an example.
+    """
 
     #####
     # Step 0: Load and define necessary variables
     #####
 
+    # load both files now, so that a mistake in either shows up before processing starts
+    cfg = load_settings(user_config, USER_SETTINGS)
+    exchange_settings = load_settings(exchange_config, EXCHANGE_SETTINGS)
+
     datadir = cfg.datadir
-    switch_primaries = cfg.switch_primaries
-    switch_conds = cfg.switch_conds
+    switch_primaries = cfg.get('switch_primaries')
+    switch_conds = cfg.get('switch_conds')
     fit_coeffs = cfg.fit_coeffs
 
     # single CTD setup
@@ -179,9 +218,10 @@ def odf_process_all():
         make_odf_report_table(btl_data_all, reportdir)
 
         # export to Exchange format
-        exchange_settings = load_user_config(EXCHANGECONFIG)
         export_exchange(time_data_all, btl_data_all, ssscc_list, exchange_settings, outdir, reportdir, 'cast_id')
 
 
 if __name__ == "__main__":
-    odf_process_all()
+    # takes the same options as "ctdcal process"
+    from ctdcal.__main__ import process
+    process()

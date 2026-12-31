@@ -1,0 +1,35 @@
+# Example Exchange export configuration file
+#
+# To use, copy this file, edit the copy, and run:
+#   ctdcal process --config <processing settings> --exchange-config <this file>
+
+# Cruise details, written to the file headers
+expocode: "314159"
+section_id: "SPAM"
+ctd_serial: 321
+
+# Casts for which CTDOXY comes from the SBE43 instead of the Rinko: list of cast ids
+use_seabird_oxy: []
+
+# CTD output variables
+#   sensor: column name used during processing
+#   units: written to the file header
+ctd_outputs:
+    CTDPRS:
+        sensor: CTDPRS
+        units: DBAR
+    CTDTMP:
+        sensor: CTDTMP1
+        units: ITS-90
+    CTDSAL:
+        sensor: CTDSAL
+        units: PSS-78
+    CTDOXY:
+        sensor: CTDOXY
+        units: UMOL/KG
+    CTDXMISS:
+        sensor: CTDXMISS
+        units: 0-5VDC
+    CTDFLUOR:
+        sensor: FLUOR
+        units: 0-5VDC

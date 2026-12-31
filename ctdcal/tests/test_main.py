@@ -65,13 +65,17 @@ def test_import_data():
 def test_process(tmp_path, caplog):
     runner = CliRunner()
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        # default options
-        with caplog.at_level(logging.INFO):
-            result = runner.invoke(main.process)
-        assert result.exit_code == 1
-        # assert isinstance(result.exception, FileNotFoundError)
-        # assert "ssscc.csv" in result.exception.filename
-        # assert "generating from .hex file list" in caplog.messages[-1]
+        # ODF needs both config files
+        for args in ([], ["-c", "cfg.yaml"], ["-x", "cfg.yaml"]):
+            Path("cfg.yaml").touch()
+            result = runner.invoke(main.process, args)
+            assert result.exit_code == 2
+            assert "needs both --config and --exchange-config" in result.output
+
+        # config file does not exist
+        result = runner.invoke(main.process, ["-c", "missing.yaml", "-x", "cfg.yaml"])
+        assert result.exit_code == 2
+        assert "missing.yaml" in result.output
 
         # PMEL option
         with caplog.at_level(logging.INFO):

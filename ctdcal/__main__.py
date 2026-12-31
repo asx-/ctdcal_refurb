@@ -3,10 +3,6 @@ from importlib import resources
 from pathlib import Path
 
 import click
-from bokeh.application import Application
-from bokeh.application.handlers.script import ScriptHandler
-from bokeh.server.server import Server
-from tornado.ioloop import IOLoop
 
 from . import get_ctdcal_config
 
@@ -97,14 +93,32 @@ def import_data():
 #     type=click.Choice(["bottle", "ctd", "all"], case_sensitive=False),
 #     default="all",
 # )
-def process(group):
+@click.option(
+    "-c",
+    "--config",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="Processing settings (example: ctdcal/cfg.yaml). Required for ODF.",
+)
+@click.option(
+    "-x",
+    "--exchange-config",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="Cruise details and output columns (example: ctdcal/exchange.yaml). "
+    "Required for ODF.",
+)
+def process(group, config, exchange_config):
     """Process data using a particular group's methodology"""
 
     if group == "ODF":
+        if config is None or exchange_config is None:
+            raise click.UsageError(
+                "ODF processing needs both --config and --exchange-config."
+            )
+
         from .scripts.odf_process_all import odf_process_all
 
         log.info("Starting ODF processing run")
-        odf_process_all()
+        odf_process_all(config, exchange_config)
     elif group == "PMEL":
         # pmel_process()
         raise NotImplementedError
@@ -122,9 +136,14 @@ def cruise_report():
 @cli.command()
 def qc():  # pragma: no cover
     """Launch interactive data flagging web app for QA/QC"""
+    # imported here because bokeh is slow to load and only this command needs it
+    from bokeh.application import Application
+    from bokeh.application.handlers.script import ScriptHandler
+    from bokeh.server.server import Server
+    from tornado.ioloop import IOLoop
+
     io_loop = IOLoop.current()
-    tools_dir = resources.files("ctdcal.tools")
-    with tools_dir.joinpath("data_qc.py") as fname:
+    with resources.as_file(resources.files("ctdcal.tools") / "data_qc.py") as fname:
         bokeh_app = Application(ScriptHandler(filename=fname))
     server = Server(bokeh_app, io_loop=io_loop)
     server.start()
