@@ -408,7 +408,7 @@ def convertFromSBEReader(sbeReader, ssscc):
         ### Fluorometer Seapoint block
         elif meta["sensor_id"] == "11":
             log.info(f"Processing Sensor ID: {meta['sensor_id']}, {sensor_name}")
-            converted_df[col] = aux_eq.seapoint_fluoro(raw_df[meta["column"]], coefs)
+            converted_df[col] = aux_eq.seapoint_fluor(raw_df[meta["column"]], coefs)
 
         ### Salinity block
         elif meta["sensor_id"] == "1000":
