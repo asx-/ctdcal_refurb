@@ -23,7 +23,16 @@ $ pixi run test
 calibration code does not work with pandas 3 yet, and the default environment has
 pandas 3. `reference` has the versions from the old `environment.yml` (Python 3.11,
 pandas 1.5, NumPy 1.26). It will be removed once the code supports pandas 3.
-`ctdcal process` itself still needs its hardcoded config paths fixed before it can run.
+
+```
+$ pixi run -e reference ctdcal process --config my_cfg.yaml --exchange-config my_exchange.yaml
+```
+
+Copy `ctdcal/cfg.yaml` and `ctdcal/exchange.yaml` to start your own config files.
+
+`test_process_all.py` processes a small made-up cruise from raw files to Exchange files
+and compares the result with known values. It needs the `reference` environment, and is
+skipped in the default one.
 
 Dependencies are listed in both `pyproject.toml` (for pip) and `pixi.toml` (for
 development). When you add one, add it to both and commit the updated `pixi.lock`.

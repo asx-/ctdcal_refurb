@@ -8,15 +8,22 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 * Temporary `reference` environment with the old library versions
 * CI check that a clean `pip install` can start the command line
 * `MAINTAINERS.md`, listing who has access to what
+* `ctdcal process` options `--config` and `--exchange-config`, both required for ODF
+* `exchange.yaml`, an example export configuration
+* Test that processes a made-up cruise from raw files to Exchange files
 
 ### Changed
 * Packaging moved to `pyproject.toml`; `setup.py`, `setup.cfg` and `environment.yml` removed
 * `bokeh`, `pytz` and `tornado` are now declared dependencies
+* Bokeh is loaded only by `ctdcal qc`
 * Ruff replaces black, flake8 and isort. It checks for errors only, not style
 
 ### Fixed
 * `test_sbe9`, which did not supply the Slope and Offset coefficients
 * Two commented-out salinity tests are active again
+* `ctdcal process` no longer depends on files in one developer's home folder
+* Casts with a Seapoint fluorometer can be converted
+* `ctdcal qc` starts on Python 3.13 and later
 
 ### Removed
 * Workflows that published to PyPI and TestPyPI with stored tokens
